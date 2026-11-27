@@ -2,6 +2,8 @@
 namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Models\{Order,Product};
+use App\Models\Setting;
+use App\Support\DeliveryRates;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -25,9 +27,12 @@ class OrderController extends Controller {
    if($products->count()!==$ids->count()) abort(422,'One or more products are unavailable.');
    $lines=[]; $subtotal=0;
    foreach($data['items'] as $item){ $p=$products[$item['product_id']]; $unitPrice=(int) round($p->display_price*100); $line=$unitPrice*$item['quantity']; $subtotal+=$line; $lines[]=['product_id'=>$p->id,'product_name'=>$p->name,'unit_price_paisa'=>$unitPrice,'quantity'=>$item['quantity'],'line_total_paisa'=>$line]; }
-   $o=Order::create(['order_number'=>'GC-'.now()->format('ymd').'-'.Str::upper(Str::random(6)),'customer_name'=>$data['customer_name'],'email'=>$data['email']??null,'phone'=>$data['phone'],'address'=>$data['address'],'city'=>$data['city'],'payment_method'=>$data['payment_method'],'subtotal_paisa'=>$subtotal,'status'=>'pending','customer_note'=>$data['customer_note']??null,'utm_source'=>$data['utm_source']??null,'utm_medium'=>$data['utm_medium']??null,'utm_campaign'=>$data['utm_campaign']??null,'utm_term'=>$data['utm_term']??null,'utm_content'=>$data['utm_content']??null,'referral_code'=>$data['referral_code']??null,'referrer'=>$data['referrer']??null,'landing_page'=>$data['landing_page']??null]);
+   $freeShippingThreshold=max(0,(int) Setting::get('free_shipping_threshold',10000))*100;
+   $shipping=$subtotal>0&&$subtotal<$freeShippingThreshold?DeliveryRates::feeForCity($data['city'])*100:0;
+   $total=$subtotal+$shipping;
+   $o=Order::create(['order_number'=>'GC-'.now()->format('ymd').'-'.Str::upper(Str::random(6)),'customer_name'=>$data['customer_name'],'email'=>$data['email']??null,'phone'=>$data['phone'],'address'=>$data['address'],'city'=>$data['city'],'payment_method'=>$data['payment_method'],'total'=>round($total/100,2),'subtotal_paisa'=>$subtotal,'shipping_paisa'=>$shipping,'status'=>'pending','customer_note'=>$data['customer_note']??null,'utm_source'=>$data['utm_source']??null,'utm_medium'=>$data['utm_medium']??null,'utm_campaign'=>$data['utm_campaign']??null,'utm_term'=>$data['utm_term']??null,'utm_content'=>$data['utm_content']??null,'referral_code'=>$data['referral_code']??null,'referrer'=>$data['referrer']??null,'landing_page'=>$data['landing_page']??null]);
    $o->items()->createMany($lines); return $o;
   });
-  return response()->json(['message'=>'Order received','order_number'=>$order->order_number,'total'=>round($order->subtotal_paisa/100,2),'status'=>$order->status],201);
+  return response()->json(['message'=>'Order received','order_number'=>$order->order_number,'subtotal'=>round($order->subtotal_paisa/100,2),'shipping'=>round($order->shipping_paisa/100,2),'total'=>(float)$order->total,'status'=>$order->status],201);
  }
 }
