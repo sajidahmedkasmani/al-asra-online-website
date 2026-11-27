@@ -405,7 +405,7 @@
             });
             document.addEventListener('submit',event=>{
             const form=event.target;
-            if(form.target==='_blank')return;
+            if(form.target==='_blank'||form.matches('[data-cart-form]'))return;
             if(new URL(form.action||location.href,location.href).origin===location.origin)begin();
             });
             window.addEventListener('pageshow',event=>{if(event.persisted){root.classList.add('ready');root.classList.remove('lock');loader.classList.remove('open','active')}});
