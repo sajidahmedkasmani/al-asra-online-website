@@ -21,6 +21,7 @@ class PermissionSeeder extends Seeder
 
             // Orders
             ['name' => 'orders.view',          'label' => 'View Orders',            'module' => 'Orders'],
+            ['name' => 'orders.create',        'label' => 'Record Manual Sales',    'module' => 'Orders'],
             ['name' => 'orders.edit',          'label' => 'Update Order Status',    'module' => 'Orders'],
             ['name' => 'orders.delete',        'label' => 'Delete Orders',          'module' => 'Orders'],
 

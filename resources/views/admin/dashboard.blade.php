@@ -107,9 +107,13 @@
                     <svg class="w-5 h-5 md:w-6 md:h-6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="{{ $icon }}"/></svg>
                 </div>
                 <p class="text-xs md:text-[13px] font-medium text-gray-500">{{ $label }}</p>
+                @if($k === 'revenue')
+                <p class="text-2xl md:text-[28px] font-extrabold tracking-tight mt-0.5 truncate tabular-nums">{{ number_format((float) ($stats[$k] ?? 0), 2) }}</p>
+                @else
                 <p class="text-2xl md:text-[28px] font-extrabold tracking-tight mt-0.5 truncate tabular-nums"
                    x-data="counter({{ (int) ($stats[$k] ?? 0) }})"
                    x-text="v.toLocaleString()">{{ number_format($stats[$k] ?? 0) }}</p>
+                @endif
             </div>
         </a>
         @endcan

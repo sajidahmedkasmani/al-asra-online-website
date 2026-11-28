@@ -28,18 +28,42 @@
     };
     $cols = 'grid-cols-[130px_minmax(0,2fr)_110px_90px_130px_100px_80px]';
     $attributionLabel = function ($order) {
+        $channels = [
+            'whatsapp' => 'WhatsApp sale',
+            'phone' => 'Phone sale',
+            'in_person' => 'In-person sale',
+            'other' => 'Manual sale',
+        ];
+        if ($order->sales_channel !== 'website') {
+            return $channels[$order->sales_channel] ?? 'Manual sale';
+        }
+
         if ($order->utm_source) {
             return $order->utm_source . ($order->utm_medium ? ' / ' . $order->utm_medium : '');
         }
 
         return $order->referral_code ? 'Partner referral' : ($order->referrer ? 'Referral' : 'Direct / untagged');
     };
+    $paymentLabels = [
+        'cash' => 'Cash',
+        'cod' => 'COD',
+        'bank_transfer' => 'Bank transfer',
+        'easypaisa' => 'Easypaisa',
+        'jazzcash' => 'JazzCash',
+    ];
 @endphp
 
 <div class="space-y-5">
 
     {{-- ============ TOOLBAR ============ --}}
     <div class="rise bg-white rounded-3xl soft p-4 md:p-5 space-y-4">
+        @can('orders.create')
+            <div class="flex justify-end">
+                <a href="{{ route('admin.orders.create') }}" class="btn-bloom inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-medium">
+                    <span class="text-lg leading-none">+</span> Record manual sale
+                </a>
+            </div>
+        @endcan
         <form method="GET" action="{{ route('admin.orders.index') }}" class="flex items-center gap-2 bg-lav/70 rounded-2xl pl-4 pr-1.5 py-1.5 focus-within:ring-4 ring-brand-100 transition">
             @if($current !== '')<input type="hidden" name="status" value="{{ $current }}">@endif
             <svg class="w-4 h-4 text-gray-400 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5" stroke-linecap="round"/></svg>
@@ -105,11 +129,11 @@
                 <div class="flex items-center justify-between gap-3 mt-4 pt-4 border-t border-dashed border-gray-200">
                     <div>
                         <p class="text-[10px] uppercase tracking-wider text-gray-400">Total</p>
-                        <p class="text-sm font-semibold">Rs. {{ number_format($o->total) }}</p>
+                        <p class="text-sm font-semibold">Rs. {{ number_format($o->total, 2) }}</p>
                     </div>
                     <div>
                         <p class="text-[10px] uppercase tracking-wider text-gray-400">Payment</p>
-                        <span class="inline-block mt-0.5 px-2 py-0.5 rounded-full text-[10px] font-medium {{ $o->payment_method === 'cod' ? 'bg-amber-50 text-amber-700' : 'bg-sky-50 text-sky-600' }}">{{ $o->payment_method === 'cod' ? 'COD' : 'Bank' }}</span>
+                        <span class="inline-block mt-0.5 px-2 py-0.5 rounded-full text-[10px] font-medium {{ in_array($o->payment_method, ['cod', 'cash'], true) ? 'bg-amber-50 text-amber-700' : 'bg-sky-50 text-sky-600' }}">{{ $paymentLabels[$o->payment_method] ?? ucfirst(str_replace('_', ' ', $o->payment_method)) }}</span>
                     </div>
                     <div>
                         <p class="text-[10px] uppercase tracking-wider text-gray-400">Date</p>
@@ -156,9 +180,9 @@
                     </div>
                 </div>
 
-                <span class="font-semibold whitespace-nowrap">Rs. {{ number_format($o->total) }}</span>
+                <span class="font-semibold whitespace-nowrap">Rs. {{ number_format($o->total, 2) }}</span>
 
-                <span><span class="px-2.5 py-1 rounded-full text-[11px] font-medium {{ $o->payment_method === 'cod' ? 'bg-amber-50 text-amber-700' : 'bg-sky-50 text-sky-600' }}">{{ $o->payment_method === 'cod' ? 'COD' : 'Bank' }}</span></span>
+                <span><span class="px-2.5 py-1 rounded-full text-[11px] font-medium {{ in_array($o->payment_method, ['cod', 'cash'], true) ? 'bg-amber-50 text-amber-700' : 'bg-sky-50 text-sky-600' }}">{{ $paymentLabels[$o->payment_method] ?? ucfirst(str_replace('_', ' ', $o->payment_method)) }}</span></span>
 
                 <span>
                     <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-medium {{ $sb }}">

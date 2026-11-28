@@ -124,6 +124,8 @@ use App\Http\Controllers\CustomerProfileController;
 
         Route::middleware('can:orders.view')->group(function () {
             Route::get('orders', [OrderController::class, 'index'])->name('orders.index');
+            Route::get('orders/create', [OrderController::class, 'create'])->middleware('can:orders.create')->name('orders.create');
+            Route::post('orders', [OrderController::class, 'store'])->middleware('can:orders.create')->name('orders.store');
             Route::get('orders/{order}', [OrderController::class, 'show'])->name('orders.show');
         });
 
