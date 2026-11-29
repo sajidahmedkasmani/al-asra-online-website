@@ -1,5 +1,7 @@
 <?php
 
+use App\Models\Product;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\ShopController;
 use App\Http\Controllers\CartController;
@@ -254,6 +256,39 @@ use App\Http\Controllers\CustomerProfileController;
         });
     });
 // ===== CUSTOMER ROUTES =====
+
+
+// ===== JSON ROUTE =====
+    // Ye route wildcard '/{categorySlug}/{slug}' se UPAR hona chahiye
+    Route::get('/feed/latest-products', function () {
+        $products = Cache::remember('feed.latest-products', 300, function () {
+            return Product::query()
+                ->where('is_active', true)
+                ->with('productCategory')
+                ->latest()
+                ->take(8)
+                ->get()
+                ->map(fn ($p) => [
+                    'name'  => $p->name,
+                    'price' => 'Rs ' . number_format($p->price),
+                    'image' => $p->image
+                        ? (preg_match('#^https?://#', $p->image)
+                            ? preg_replace('#(?<!:)/{2,}#', '/', $p->image)
+                            : asset('storage/' . ltrim($p->image, '/')))
+                        : null,
+                    'url'   => $p->productCategory
+                        ? route('product.details', [
+                            'categorySlug' => $p->productCategory->slug,
+                            'slug'         => $p->slug,
+                        ])
+                        : url('/product/' . $p->slug),   // category na ho to purana link (wo redirect kar dega)
+                ])
+                ->values();
+        });
+
+        return response()->json(['products' => $products]);
+    });
+// ===== JSON ROUTE =====
 
 
 require __DIR__.'/auth.php';
