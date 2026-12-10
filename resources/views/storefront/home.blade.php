@@ -41,6 +41,14 @@
         .ah-dynamic .ah-btn{width:42px;height:42px}
         .ah-dynamic .ah-cta{right:16px;bottom:24px;max-width:36%;font-size:25px}
         .ah-dynamic .ah-cta-ico{width:20px;height:20px}
+
+        .aa-intro{background:#fff;width:100%;padding:65px 20px 55px;text-align:center}
+        .aa-intro-inner{max-width:800px;margin:0 auto}
+        .aa-intro-eyebrow{display:flex;align-items:center;justify-content:center;gap:13px;color:#BD5738;font-size:11px;font-weight:800;letter-spacing:3px;text-transform:uppercase;margin-bottom:20px}
+        .aa-intro-eyebrow:before,.aa-intro-eyebrow:after{content:"";width:25px;height:2px;background:#BD5738}
+        .aa-intro h2{font-family:Impact,"Arial Narrow",sans-serif;font-size:clamp(29px,4vw,48px);line-height:1.05;font-weight:900;color:#111;text-transform:uppercase;margin:0 auto 25px;max-width:780px}
+        .aa-intro-description{color:#777;font-size:16px;line-height:1.75;max-width:720px;margin:0 auto}
+        @media(max-width:600px){.aa-intro{padding:45px 20px}.aa-intro h2{font-size:30px;line-height:1.1;margin-bottom:18px}.aa-intro-description{font-size:14px;line-height:1.65}.aa-intro-eyebrow{font-size:9px;letter-spacing:2px}}
         }
         @media(prefers-reduced-motion:reduce){.ah-dynamic .ah-item{transition:none}}
 
@@ -110,6 +118,14 @@
     @else
         <section class="hero-fallback"><div><h1>AL ASRA</h1><p>Discover useful products, everyday essentials and carefully selected finds.</p><a class="btn" href="/shop">SHOP NOW</a></div></section>
     @endif
+
+    <section class="aa-intro">
+        <div class="aa-intro-inner">
+            <div class="aa-intro-eyebrow">Welcome to Al-Asra Store</div>
+            <h2>Your Trusted Online Store for Everyday Essentials in Pakistan</h2>
+            <p class="aa-intro-description">Al-Asra Store is one of the best online e-commerce stores for home and kitchen products, gadgets and carefully selected daily-use items. Shop quality products at fair prices with cash on delivery and fast delivery across Pakistan.</p>
+        </div>
+    </section>
 
     <section class="trust">
         @foreach($trustItems as $item)
