@@ -41,20 +41,7 @@
         .ah-dynamic .ah-btn{width:42px;height:42px}
         .ah-dynamic .ah-cta{right:16px;bottom:24px;max-width:36%;font-size:25px}
         .ah-dynamic .ah-cta-ico{width:20px;height:20px}
-
-
-        .aa-intro{display:block!important;position:relative;width:100%;margin:0!important;padding:52px 20px 50px!important;background:#fff!important;text-align:center!important;box-sizing:border-box}
-        .aa-intro *{box-sizing:border-box}
-        .aa-intro-inner{display:block;width:100%;max-width:800px;margin:0 auto!important}
-        .aa-intro-eyebrow{display:flex!important;align-items:center;justify-content:center;gap:13px;margin:0 0 21px!important;padding:0;color:#BD5738!important;font-size:11px!important;font-weight:800!important;letter-spacing:3px!important;text-transform:uppercase;line-height:1.5}
-        .aa-intro-eyebrow:before,.aa-intro-eyebrow:after{content:"";display:block;flex:0 0 25px;width:25px;height:2px;background:#BD5738}
-        .aa-intro h2{display:block!important;width:100%;max-width:800px;margin:0 auto 24px!important;padding:0!important;color:#111!important;font-family:Impact,Haettenschweiler,"Arial Narrow Bold",sans-serif!important;font-size:clamp(30px,4vw,48px)!important;font-weight:900!important;line-height:1.05!important;letter-spacing:-.5px!important;text-align:center!important;text-transform:uppercase!important}
-        .aa-intro-description{display:block!important;width:100%;max-width:720px;margin:0 auto!important;padding:0!important;color:#777!important;font-size:16px!important;font-weight:400!important;line-height:1.75!important;text-align:center!important}
-
-
-
         }
-        @media(max-width:700px){.aa-intro{padding:42px 20px!important}.aa-intro-eyebrow{font-size:9px!important;letter-spacing:2px!important;margin-bottom:17px!important}.aa-intro h2{font-size:clamp(27px,7vw,36px)!important;line-height:1.08!important;margin-bottom:18px!important}.aa-intro-description{font-size:14px!important;line-height:1.65!important}}
         @media(prefers-reduced-motion:reduce){.ah-dynamic .ah-item{transition:none}}
 
         /* 'Unbounded',sans-serif */
@@ -123,24 +110,6 @@
     @else
         <section class="hero-fallback"><div><h1>AL ASRA</h1><p>Discover useful products, everyday essentials and carefully selected finds.</p><a class="btn" href="/shop">SHOP NOW</a></div></section>
     @endif
-
-    <style>
-        .aa-intro{width:100%;display:block!important;background:#fff;padding:55px 20px 50px;text-align:center!important;box-sizing:border-box}
-        .aa-intro-inner{width:100%;max-width:800px;margin:0 auto!important;text-align:center!important}
-        .aa-intro-eyebrow{display:flex!important;align-items:center;justify-content:center;gap:13px;color:#BD5738;font-size:11px;font-weight:800;letter-spacing:3px;text-transform:uppercase;margin:0 0 20px!important}
-        .aa-intro-eyebrow:before,.aa-intro-eyebrow:after{content:"";display:block;width:25px;height:2px;background:#BD5738;flex-shrink:0}
-        .aa-intro h2{display:block!important;width:100%;max-width:780px;margin:0 auto 24px!important;color:#111!important;font-family:Impact,"Arial Narrow",sans-serif!important;font-size:clamp(30px,4vw,48px)!important;font-weight:900!important;line-height:1.05!important;text-align:center!important;text-transform:uppercase!important;letter-spacing:0!important}
-        .aa-intro-description{display:block!important;max-width:720px;margin:0 auto!important;color:#777!important;font-size:16px!important;line-height:1.75!important;font-weight:400!important;text-align:center!important}
-        @media(max-width:700px){.aa-intro{padding:42px 20px}.aa-intro h2{font-size:30px!important;line-height:1.1!important}.aa-intro-description{font-size:14px!important}.aa-intro-eyebrow{font-size:9px;letter-spacing:2px}}
-        </style>
-
-        <section class="aa-intro">
-            <div class="aa-intro-inner">
-                <div class="aa-intro-eyebrow">Welcome to Al-Asra Store</div>
-                <h2>Your Trusted Online Store for Everyday Essentials in Pakistan</h2>
-                <p class="aa-intro-description">Al-Asra Store is one of the best online e-commerce stores for home and kitchen products, gadgets and carefully selected daily-use items. Shop quality products at fair prices with cash on delivery and fast delivery across Pakistan.</p>
-            </div>
-        </section>
 
     <section class="trust">
         @foreach($trustItems as $item)
