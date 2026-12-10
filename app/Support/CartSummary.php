@@ -25,15 +25,15 @@ class CartSummary
         return $cart;
     }
 
-    public static function for(array $cart): array
+    public static function for(array $cart, ?string $city = null): array
     {
         $subtotal = (float) collect($cart)->sum(
             fn ($item) => (float) ($item['price'] ?? 0) * (int) ($item['quantity'] ?? 0)
         );
         $freeShippingThreshold = max(0, (float) Setting::get('free_shipping_threshold', 10000));
-        $standardShippingFee = max(0, (float) Setting::get('shipping_fee', 250));
+        $deliveryFee = DeliveryRates::feeForCity($city);
         $shipping = $subtotal > 0 && $subtotal < $freeShippingThreshold
-            ? $standardShippingFee
+            ? $deliveryFee
             : 0;
 
         return [

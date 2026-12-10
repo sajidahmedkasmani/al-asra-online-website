@@ -296,7 +296,7 @@
 
         <script>
             const freeShippingThreshold={{ (int) setting('free_shipping_threshold', 10000) }};
-            const standardShippingFee={{ (int) setting('shipping_fee', 250) }};
+            const standardShippingFee={{ \App\Support\DeliveryRates::otherFee() }};
             window.AlAsraCart=(()=>{const key='alasra-cart';const read=()=>{try{return JSON.parse(localStorage.getItem(key)||'[]')}catch{return[]}};const money=n=>'PKR '+Math.round(n).toLocaleString('en-PK');const summary=()=>{const a=read(),subtotal=a.reduce((s,x)=>s+x.price*x.qty,0),shipping=subtotal>0&&subtotal<freeShippingThreshold?standardShippingFee:0;return{count:a.reduce((s,x)=>s+x.qty,0),subtotal,shipping,total:subtotal+shipping,amountUntilFree:Math.max(0,freeShippingThreshold-subtotal),shippingProgress:freeShippingThreshold>0?Math.min(100,Math.round(subtotal/freeShippingThreshold*100)):100}};const save=a=>{localStorage.setItem(key,JSON.stringify(a));render()};const render=()=>{let a=read(),count=a.reduce((s,x)=>s+x.qty,0),total=a.reduce((s,x)=>s+x.price*x.qty,0);document.querySelectorAll('#bag-count,#drawer-count').forEach(x=>x.textContent=count);document.getElementById('drawer-total').textContent=money(total);document.getElementById('ship-msg').textContent=total>=freeShippingThreshold?'You get free delivery':'Add '+money(freeShippingThreshold-total)+' more for free delivery';document.getElementById('drawer-lines').innerHTML=a.length?a.map(x=>`<div class="drawer-line"><img src="${x.image}" alt=""><div><b>${x.name}</b><small>${Number(x.original_price)>Number(x.price)?`<del>${money(x.original_price)}</del> `:''}${money(x.price)}</small><div><button onclick="AlAsraCart.qty('${x.id}',-1)">−</button> ${x.qty} <button onclick="AlAsraCart.qty('${x.id}',1)">+</button></div></div><button onclick="AlAsraCart.remove('${x.id}')">✕</button></div>`).join(''):'<p class="empty">Your cart is empty. Add something from the shop.</p>'};return{read,summary,render,save,add(p,quantity=1){let a=read(),x=a.find(i=>String(i.id)===String(p.id)),amount=Math.max(1,Math.min(99,Number(quantity)||1));if(x)x.qty=Math.min(99,x.qty+amount);else a.push({...p,qty:amount});save(a);this.open()},qty(id,d){save(read().map(x=>String(x.id)===String(id)?{...x,qty:x.qty+d}:x).filter(x=>x.qty>0))},setQty(id,qty){save(read().map(x=>String(x.id)===String(id)?{...x,qty:Math.max(1,Math.min(99,Number(qty)||1))}:x))},remove(id){save(read().filter(x=>String(x.id)!==String(id)))},async sync(){const response=await fetch(@json(route('cart.sync')),{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json','X-CSRF-TOKEN':document.querySelector('meta[name="csrf-token"]').content},body:JSON.stringify({items:read().map(x=>({id:Number(x.id),qty:Number(x.qty)}))})});const data=await response.json();if(!response.ok)throw new Error(data.message||'Unable to update your cart. Please try again.');const items=Object.values(data.cart||{}).map(x=>({id:x.id,name:x.name,price:Number(x.price),original_price:Number(x.original_price),image:x.image,qty:Number(x.quantity)}));save(items);return data},open(){document.getElementById('cart-drawer').classList.add('open');document.getElementById('cart-scrim').classList.add('open')},close(){document.getElementById('cart-drawer').classList.remove('open');document.getElementById('cart-scrim').classList.remove('open')}}})();document.addEventListener('DOMContentLoaded',AlAsraCart.render);
         </script>
 
@@ -405,7 +405,7 @@
             });
             document.addEventListener('submit',event=>{
             const form=event.target;
-            if(form.target==='_blank')return;
+            if(form.target==='_blank'||form.matches('[data-cart-form]'))return;
             if(new URL(form.action||location.href,location.href).origin===location.origin)begin();
             });
             window.addEventListener('pageshow',event=>{if(event.persisted){root.classList.add('ready');root.classList.remove('lock');loader.classList.remove('open','active')}});
@@ -433,6 +433,21 @@
             addEventListener('scroll',onScroll,{passive:true});onScroll();
             })();
         </script>
+
+        <!-- TikTok Pixel Code Start -->
+        <script>
+            !function (w, d, t) {
+            w.TiktokAnalyticsObject=t;var ttq=w[t]=w[t]||[];ttq.methods=["page","track","identify","instances","debug","on","off","once","ready","alias","group","enableCookie","disableCookie","holdConsent","revokeConsent","grantConsent"],ttq.setAndDefer=function(t,e){t[e]=function(){t.push([e].concat(Array.prototype.slice.call(arguments,0)))}};for(var i=0;i<ttq.methods.length;i++)ttq.setAndDefer(ttq,ttq.methods[i]);ttq.instance=function(t){for(
+            var e=ttq._i[t]||[],n=0;n<ttq.methods.length;n++)ttq.setAndDefer(e,ttq.methods[n]);return e},ttq.load=function(e,n){var r="https://analytics.tiktok.com/i18n/pixel/events.js",o=n&&n.partner;ttq._i=ttq._i||{},ttq._i[e]=[],ttq._i[e]._u=r,ttq._t=ttq._t||{},ttq._t[e]=+new Date,ttq._o=ttq._o||{},ttq._o[e]=n||{};n=document.createElement("script")
+            ;n.type="text/javascript",n.async=!0,n.src=r+"?sdkid="+e+"&lib="+t;e=document.getElementsByTagName("script")[0];e.parentNode.insertBefore(n,e)};
+
+
+            ttq.load('DC46SCBC77U0FTGMOBIG');
+            ttq.page();
+            }(window, document, 'ttq');
+        </script>
+        <!-- TikTok Pixel Code End -->
+
         @stack('scripts')
     </body>
 </html>

@@ -7,11 +7,13 @@ use App\Models\Order;
 use App\Models\OrderItem;
 use App\Models\EmailLog; // Naya import
 use App\Support\CartSummary;
+use App\Support\DeliveryRates;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Str;
 use App\Mail\OrderConfirmation;
+use Illuminate\Validation\Rule;
 
 class CheckoutController extends Controller
 {
@@ -20,7 +22,9 @@ class CheckoutController extends Controller
         $cart = CartSummary::refreshPrices(session()->get('cart', []));
         session()->put('cart', $cart);
         $summary = CartSummary::for($cart);
-        $viewData = compact('cart', 'summary');
+        $deliveryRules = DeliveryRates::cityRules();
+        $otherDeliveryFee = DeliveryRates::otherFee();
+        $viewData = compact('cart', 'summary', 'deliveryRules', 'otherDeliveryFee');
 
         if (request()->boolean('partial') && request()->expectsJson()) {
             return response()->json([
@@ -33,12 +37,27 @@ class CheckoutController extends Controller
 
     public function store(Request $request)
     {
+        $deliveryRules = DeliveryRates::cityRules();
         $data = $request->validate([
             'customer_name' => 'required|string|max:100',
             'email' => 'required|email',
             'phone' => 'required|string|max:20',
             'address' => 'required|string',
-            'city' => 'required|string|max:50',
+            'city' => [
+                'required',
+                'string',
+                'max:100',
+                Rule::in(array_merge(
+                    [DeliveryRates::OTHER_CITY_TOKEN],
+                    array_column($deliveryRules, 'city')
+                )),
+            ],
+            'other_city' => [
+                'required_if:city,' . DeliveryRates::OTHER_CITY_TOKEN,
+                'nullable',
+                'string',
+                'max:100',
+            ],
             'payment_method' => 'required|in:cod,bank_transfer',
             'notes' => 'nullable|string',
         ]);
@@ -70,7 +89,9 @@ class CheckoutController extends Controller
                 'quantity' => (int) $item['quantity'],
             ];
         }
-        $summary = CartSummary::for($freshCart);
+        $isOtherCity = $data['city'] === DeliveryRates::OTHER_CITY_TOKEN;
+        $orderCity = $isOtherCity ? trim($data['other_city']) : $data['city'];
+        $summary = CartSummary::for($freshCart, $isOtherCity ? null : $data['city']);
         $attribution = $request->session()->get('marketing_attribution', []);
         $attribution = is_array($attribution) ? $attribution : [];
 
@@ -83,7 +104,7 @@ class CheckoutController extends Controller
                 'email' => $data['email'],
                 'phone' => $data['phone'],
                 'address' => $data['address'],
-                'city' => $data['city'],
+                'city' => $orderCity,
                 'payment_method' => $data['payment_method'],
                 'notes' => $data['notes'] ?? null,
                 'customer_note' => $data['notes'] ?? null,

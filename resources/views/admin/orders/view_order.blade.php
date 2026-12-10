@@ -21,7 +21,22 @@
     $digits = preg_replace('/\D+/', '', (string) $order->phone);
     if ($digits !== '' && str_starts_with($digits, '0')) { $digits = '92' . substr($digits, 1); }
     $wa     = $digits ? 'https://wa.me/' . $digits : null;
-    $isCod  = $order->payment_method === 'cod';
+    $isCod  = in_array($order->payment_method, ['cod', 'cash'], true);
+    $isBankTransfer = $order->payment_method === 'bank_transfer';
+    $paymentLabels = [
+        'cash' => 'Cash',
+        'cod' => 'Cash on Delivery',
+        'bank_transfer' => 'Bank Transfer',
+        'easypaisa' => 'Easypaisa',
+        'jazzcash' => 'JazzCash',
+    ];
+    $channelLabels = [
+        'website' => 'Website',
+        'whatsapp' => 'WhatsApp sale',
+        'phone' => 'Phone sale',
+        'in_person' => 'In-person sale',
+        'other' => 'Manual sale',
+    ];
     $fullAddress = trim(($order->address ?? '') . ($order->city ? ', ' . $order->city : ''));
 @endphp
 
@@ -49,8 +64,11 @@
                     <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-medium {{ $badge }}">
                         <span class="w-1.5 h-1.5 rounded-full {{ $dot }}"></span>{{ ucfirst($order->status) }}
                     </span>
+                    @if($order->sales_channel !== 'website')
+                        <span class="inline-flex px-3 py-1 rounded-full bg-white/15 text-[11px] font-medium">{{ $channelLabels[$order->sales_channel] ?? 'Manual sale' }}</span>
+                    @endif
                 </div>
-                <p class="text-xs text-white/75 mt-2">Placed {{ $order->created_at->format('d M Y, h:i A') }} · {{ $qty }} {{ \Illuminate\Support\Str::plural('item', $qty) }} · Rs. {{ number_format($order->total) }}</p>
+                <p class="text-xs text-white/75 mt-2">Placed {{ $order->created_at->format('d M Y, h:i A') }} · {{ $qty }} {{ \Illuminate\Support\Str::plural('item', $qty) }} · Rs. {{ number_format($order->total, 2) }}</p>
             </div>
 
             <div class="print:hidden flex flex-wrap gap-2">
@@ -109,9 +127,9 @@
                         <div class="flex items-center justify-between gap-3 rounded-2xl border border-gray-100 p-3.5">
                             <div class="min-w-0">
                                 <p class="text-sm font-medium leading-snug">{{ $item->product_name }}</p>
-                                <p class="text-xs text-gray-400 mt-1">Rs. {{ number_format($item->price) }} × {{ $item->quantity }}</p>
+                                <p class="text-xs text-gray-400 mt-1">Rs. {{ number_format($item->price, 2) }} × {{ $item->quantity }}</p>
                             </div>
-                            <p class="text-sm font-semibold whitespace-nowrap">Rs. {{ number_format($item->price * $item->quantity) }}</p>
+                            <p class="text-sm font-semibold whitespace-nowrap">Rs. {{ number_format($item->price * $item->quantity, 2) }}</p>
                         </div>
                     @endforeach
                 </div>
@@ -126,18 +144,30 @@
                             @foreach($items as $item)
                                 <tr class="border-t border-gray-100">
                                     <td class="py-3.5 pr-4 font-medium">{{ $item->product_name }}</td>
-                                    <td class="whitespace-nowrap text-gray-500">Rs. {{ number_format($item->price) }}</td>
+                                    <td class="whitespace-nowrap text-gray-500">Rs. {{ number_format($item->price, 2) }}</td>
                                     <td><span class="inline-block min-w-[28px] text-center bg-brand-50 text-brand-600 text-xs font-semibold rounded-lg px-2 py-1">{{ $item->quantity }}</span></td>
-                                    <td class="text-right font-semibold whitespace-nowrap">Rs. {{ number_format($item->price * $item->quantity) }}</td>
+                                    <td class="text-right font-semibold whitespace-nowrap">Rs. {{ number_format($item->price * $item->quantity, 2) }}</td>
                                 </tr>
                             @endforeach
                         </tbody>
                     </table>
                 </div>
 
-                <div class="mt-5 pt-5 border-t border-dashed border-gray-200 flex items-center justify-between">
-                    <span class="text-sm text-gray-500">Order total</span>
-                    <span class="text-2xl font-semibold text-brand-700">Rs. {{ number_format($order->total) }}</span>
+                <div class="mt-5 pt-4 border-t border-dashed border-gray-200 space-y-2 text-sm">
+                    <div class="flex items-center justify-between text-gray-500">
+                        <span>Subtotal</span>
+                        <span>Rs. {{ number_format($order->subtotal_paisa / 100, 2) }}</span>
+                    </div>
+                    @if($order->shipping_paisa > 0)
+                        <div class="flex items-center justify-between text-gray-500">
+                            <span>Shipping</span>
+                            <span>Rs. {{ number_format($order->shipping_paisa / 100, 2) }}</span>
+                        </div>
+                    @endif
+                    <div class="flex items-center justify-between pt-2">
+                        <span class="text-gray-500">Order total</span>
+                        <span class="text-2xl font-semibold text-brand-700">Rs. {{ number_format($order->total, 2) }}</span>
+                    </div>
                 </div>
             </div>
 
@@ -255,15 +285,15 @@
                     <span class="w-11 h-11 rounded-2xl flex items-center justify-center text-xl {{ $isCod ? 'bg-amber-50' : 'bg-sky-50' }}">{{ $isCod ? '💵' : '🏦' }}</span>
                     <div>
                         <p class="text-[11px] uppercase tracking-wider text-gray-400">Method</p>
-                        <p class="text-sm font-medium">{{ $isCod ? 'Cash on Delivery' : 'Bank Transfer' }}</p>
+                        <p class="text-sm font-medium">{{ $paymentLabels[$order->payment_method] ?? ucfirst(str_replace('_', ' ', $order->payment_method)) }}</p>
                     </div>
                 </div>
-                @unless($isCod)
+                @if($isBankTransfer)
                     <p class="text-xs bg-sky-50 text-sky-700 rounded-xl px-3 py-2.5 mb-4 leading-relaxed">Customer was asked to share a transfer screenshot. Confirm the payment before shipping.</p>
-                @endunless
+                @endif
                 <div class="flex items-center justify-between text-sm border-t border-dashed border-gray-200 pt-4">
                     <span class="text-gray-500">Amount</span>
-                    <strong class="text-base">Rs. {{ number_format($order->total) }}</strong>
+                    <strong class="text-base">Rs. {{ number_format($order->total, 2) }}</strong>
                 </div>
                 <p class="text-[11px] text-gray-400 mt-3">Placed {{ $order->created_at->format('d M Y, h:i A') }}</p>
             </div>

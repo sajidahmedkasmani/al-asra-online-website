@@ -14,9 +14,9 @@
 .checkout-field{display:grid;gap:7px;min-width:0}
 .checkout-field.full{grid-column:1/-1}
 .checkout-field label{font-size:12px;font-weight:700;color:var(--plum)}
-.checkout-field input,.checkout-field textarea{width:100%;min-height:46px;padding:12px 14px;border:1px solid #5a10242a;border-radius:10px;background:#fff;color:var(--ink);font:inherit;font-size:13px}
+.checkout-field input,.checkout-field textarea,.checkout-field select{width:100%;min-height:46px;padding:12px 14px;border:1px solid #5a10242a;border-radius:10px;background:#fff;color:var(--ink);font:inherit;font-size:13px}
 .checkout-field textarea{min-height:92px;resize:vertical}
-.checkout-field input:focus,.checkout-field textarea:focus{outline:2px solid #f24c0040;border-color:var(--orange)}
+.checkout-field input:focus,.checkout-field textarea:focus,.checkout-field select:focus{outline:2px solid #f24c0040;border-color:var(--orange)}
 .checkout-error{color:#b42318;font-size:11px}
 .checkout-alert{margin-bottom:18px;padding:12px 14px;border:1px solid #e8bbb1;border-radius:10px;background:#fff5f2;color:#8f2f20;font-size:12px}
 .checkout-muted{color:#765c62;font-size:12px}
@@ -94,8 +94,19 @@
                     </div>
                     <div class="checkout-field">
                         <label for="checkout-city">City</label>
-                        <input id="checkout-city" name="city" value="{{ old('city') }}" autocomplete="address-level2" required>
+                        <select id="checkout-city" name="city" autocomplete="address-level2" required>
+                            <option value="" disabled @selected(old('city') === null)>Select your city</option>
+                            @foreach($deliveryRules as $rule)
+                                <option value="{{ $rule['city'] }}" @selected(old('city') === $rule['city'])>{{ $rule['city'] }} — PKR {{ number_format($rule['fee']) }}</option>
+                            @endforeach
+                            <option value="{{ \App\Support\DeliveryRates::OTHER_CITY_TOKEN }}" @selected(old('city') === \App\Support\DeliveryRates::OTHER_CITY_TOKEN)>Other city</option>
+                        </select>
                         @error('city')<span class="checkout-error">{{ $message }}</span>@enderror
+                    </div>
+                    <div class="checkout-field full" id="other-city-field" @if(old('city') !== \App\Support\DeliveryRates::OTHER_CITY_TOKEN) hidden @endif>
+                        <label for="checkout-other-city">Enter your city</label>
+                        <input id="checkout-other-city" name="other_city" value="{{ old('other_city') }}" maxlength="100" @if(old('city') === \App\Support\DeliveryRates::OTHER_CITY_TOKEN) required @endif>
+                        @error('other_city')<span class="checkout-error">{{ $message }}</span>@enderror
                     </div>
                     <div class="checkout-field full">
                         <label for="checkout-address">Complete delivery address</label>
@@ -124,7 +135,7 @@
             <h2>Your order</h2>
             <div id="checkout-items" class="checkout-items"></div>
             <div id="checkout-totals" class="checkout-summary-totals"></div>
-            <p class="checkout-delivery">Delivery fee is calculated from your order total. Free delivery on eligible orders.</p>
+            <p class="checkout-delivery">Delivery fee depends on your city. Free delivery applies to eligible orders.</p>
         </aside>
     </div>
 </main>
@@ -139,6 +150,12 @@
     const form = document.getElementById('checkout-form');
     const errorElement = document.getElementById('checkout-cart-error');
     const submitButton = document.getElementById('checkout-submit');
+    const cityField = form.elements.city;
+    const otherCityField = document.getElementById('checkout-other-city');
+    const otherCityContainer = document.getElementById('other-city-field');
+    const deliveryRules = @json($deliveryRules);
+    const otherDeliveryFee = Number(@json($otherDeliveryFee));
+    const freeShippingThreshold = Number(@json($summary['free_shipping_threshold']));
     const escapeHtml = value => String(value ?? '').replace(/[&<>"']/g, char => ({
         '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
     }[char]));
@@ -158,6 +175,15 @@
     function renderOrder() {
         const items = AlAsraCart.read();
         const summary = AlAsraCart.summary();
+        const selectedCity = cityField.value;
+        const cityRule = deliveryRules.find(rule => rule.city.toLowerCase() === selectedCity.toLowerCase());
+        const cityFee = selectedCity === @json(\App\Support\DeliveryRates::OTHER_CITY_TOKEN)
+            ? otherDeliveryFee
+            : Number(cityRule?.fee ?? otherDeliveryFee);
+        const shipping = selectedCity
+            ? (summary.subtotal > 0 && summary.subtotal < freeShippingThreshold ? cityFee : 0)
+            : null;
+        const total = summary.subtotal + (shipping ?? 0);
         itemsElement.innerHTML = items.length ? items.map(item => `
             <div class="checkout-item">
                 <img src="${escapeHtml(item.image || '/logo.png')}" alt="${escapeHtml(item.name)}">
@@ -167,11 +193,20 @@
         `).join('') : '<p class="checkout-muted">Your bag is empty. <a href="{{ route('shop') }}" style="text-decoration:underline">Continue shopping</a>.</p>';
         totalsElement.innerHTML = `
             <div class="checkout-summary-row"><span class="checkout-muted">Subtotal</span><span>${money(summary.subtotal)}</span></div>
-            <div class="checkout-summary-row"><span class="checkout-muted">Delivery</span><span>${summary.shipping ? money(summary.shipping) : 'Free'}</span></div>
-            <div class="checkout-summary-row checkout-grand-total"><span>Total</span><b>${money(summary.total)}</b></div>`;
+            <div class="checkout-summary-row"><span class="checkout-muted">Delivery</span><span>${shipping === null ? 'Select city' : shipping ? money(shipping) : 'Free'}</span></div>
+            <div class="checkout-summary-row checkout-grand-total"><span>Total</span><b>${money(total)}</b></div>`;
         submitButton.disabled = summary.count === 0;
     }
 
+    function updateOtherCityField() {
+        const isOtherCity = cityField.value === @json(\App\Support\DeliveryRates::OTHER_CITY_TOKEN);
+        otherCityContainer.hidden = !isOtherCity;
+        otherCityField.required = isOtherCity;
+        if (!isOtherCity) otherCityField.value = '';
+        renderOrder();
+    }
+
+    cityField.addEventListener('change', updateOtherCityField);
     form.addEventListener('submit', async event => {
         if (form.dataset.synced === 'true') return;
         event.preventDefault();
@@ -195,7 +230,7 @@
         }
     });
 
-    renderOrder();
+    updateOtherCityField();
     AlAsraCart.sync().then(renderOrder).catch(error => {
         errorElement.textContent = error.message || 'We could not refresh your cart prices. Please try again.';
         errorElement.hidden = false;

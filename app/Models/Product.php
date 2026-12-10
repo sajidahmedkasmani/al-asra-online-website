@@ -9,10 +9,10 @@ use Illuminate\Support\Str;
 class Product extends Model
 {
     protected $fillable = [
-    'name', 'slug', 'price', 'description', 'image',
-    'stock', 'is_active', 'external_id', 'price_paisa', 'discount_price',
-    'image_url', 'category', 'category_id',
-];
+        'name', 'slug', 'price', 'description', 'image',
+        'stock', 'is_active', 'external_id', 'price_paisa', 'discount_price',
+        'image_url', 'category', 'category_id',
+    ];
 
     protected $casts = [
         'is_active' => 'boolean',
