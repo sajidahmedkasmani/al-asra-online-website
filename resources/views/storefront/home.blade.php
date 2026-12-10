@@ -111,6 +111,25 @@
         <section class="hero-fallback"><div><h1>AL ASRA</h1><p>Discover useful products, everyday essentials and carefully selected finds.</p><a class="btn" href="/shop">SHOP NOW</a></div></section>
     @endif
 
+<style>
+    .aa-intro{width:100%;display:block!important;background:#fff;padding:55px 20px 50px;text-align:center!important;box-sizing:border-box}
+    .aa-intro-inner{width:100%;max-width:800px;margin:0 auto!important;text-align:center!important}
+    .aa-intro-eyebrow{display:flex!important;align-items:center;justify-content:center;gap:13px;color:#BD5738;font-size:11px;font-weight:800;letter-spacing:3px;text-transform:uppercase;margin:0 0 20px!important}
+    .aa-intro-eyebrow:before,.aa-intro-eyebrow:after{content:"";display:block;width:25px;height:2px;background:#BD5738;flex-shrink:0}
+    .aa-intro h2{display:block!important;width:100%;max-width:780px;margin:0 auto 24px!important;color:#111!important;font-family:Impact,"Arial Narrow",sans-serif!important;font-size:clamp(30px,4vw,48px)!important;font-weight:900!important;line-height:1.05!important;text-align:center!important;text-transform:uppercase!important;letter-spacing:0!important}
+    .aa-intro-description{display:block!important;max-width:720px;margin:0 auto!important;color:#777!important;font-size:16px!important;line-height:1.75!important;font-weight:400!important;text-align:center!important}
+    @media(max-width:700px){.aa-intro{padding:42px 20px}.aa-intro h2{font-size:30px!important;line-height:1.1!important}.aa-intro-description{font-size:14px!important}.aa-intro-eyebrow{font-size:9px;letter-spacing:2px}}
+    </style>
+
+    <section class="aa-intro">
+        <div class="aa-intro-inner">
+            <div class="aa-intro-eyebrow">Welcome to Al-Asra Store</div>
+            <h2>Your Trusted Online Store for Everyday Essentials in Pakistan</h2>
+            <p class="aa-intro-description">Al-Asra Store is one of the best online e-commerce stores for home and kitchen products, gadgets and carefully selected daily-use items. Shop quality products at fair prices with cash on delivery and fast delivery across Pakistan.</p>
+        </div>
+    </section>
+
+
     <section class="trust">
         @foreach($trustItems as $item)
             <div><b>{{ $item['title'] }}</b><span>{{ $item['description'] }}</span></div>
