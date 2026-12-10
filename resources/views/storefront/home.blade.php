@@ -118,8 +118,8 @@
         .aa-intro-inner{max-width:800px;margin:0 auto}
         .aa-intro-eyebrow{display:flex;align-items:center;justify-content:center;gap:13px;color:#BD5738;font-size:11px;font-weight:700;letter-spacing:3px;text-transform:uppercase;margin-bottom:20px}
         .aa-intro-eyebrow:before,.aa-intro-eyebrow:after{content:"";width:25px;height:2px;background:#BD5738}
-        .aa-intro h2{font-family:'Oswald','Arial Narrow',sans-serif;font-size:clamp(32px,4vw,46px);font-weight:500;line-height:1.1;color:#171717;text-transform:uppercase;max-width:780px;margin:0 auto 24px;letter-spacing:0}
-        .aa-intro-description{font-size:16px;font-weight:400;color:#777;line-height:1.75;max-width:720px;margin:0 auto 24px}
+        .aa-intro h2{font-family:'Oswald','Arial Narrow',sans-serif;font-size:clamp(29px,3.5vw,40px);font-weight:500;line-height:1.12;color:#171717;text-transform:uppercase;max-width:780px;margin:0 auto 24px;letter-spacing:0}
+        .aa-intro-description{font-size:15px;font-weight:400;color:#777;line-height:1.8;max-width:720px;margin:0 auto 24px}
         .aa-intro-buttons{display:flex;align-items:center;justify-content:center;gap:22px;flex-wrap:wrap}
         .aa-intro-shop{display:inline-block;background:#DF2700;color:#fff!important;padding:14px 30px;border-radius:40px;font-size:14px;font-weight:700;text-decoration:none!important}
         .aa-intro-shop:hover{background:#B91F00}
