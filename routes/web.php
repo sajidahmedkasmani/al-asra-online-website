@@ -46,7 +46,7 @@ use App\Http\Controllers\CustomerProfileController;
         Route::post('/contact', 'send')->middleware('throttle:5,1')->name('contact.send');
 
         Route::get('/faqs', 'faqs')->name('faqs');
-        
+
     });
 
     Route::get('/wishlist', [WishlistController::class, 'index'])->name('wishlist.index');
@@ -299,3 +299,12 @@ Route::get('/{categorySlug}/{slug}', [ShopController::class, 'product_details'])
         'slug' => '[a-z0-9][a-z0-9-]*',
     ])
     ->name('product.details');
+
+// Daraz OAuth Callback
+Route::get('/daraz/callback', function (\Illuminate\Http\Request $request) {
+    if (!$request->has('code')) {
+        return response('Daraz callback endpoint is active.', 200);
+    }
+
+    return response('Daraz authorization code received. Token exchange setup pending.', 200);
+})->name('daraz.callback');
