@@ -292,6 +292,13 @@ use App\Http\Controllers\CustomerProfileController;
 
 
 require __DIR__.'/auth.php';
+Route::get('/daraz/callback', function (\Illuminate\Http\Request $request) {
+    if (!$request->has('code')) {
+        return response('Daraz callback endpoint is active.', 200);
+    }
+
+    return response('Daraz authorization code received. Token exchange setup pending.', 200);
+})->name('daraz.callback');
 
 Route::get('/{categorySlug}/{slug}', [ShopController::class, 'product_details'])
     ->where([
@@ -301,10 +308,3 @@ Route::get('/{categorySlug}/{slug}', [ShopController::class, 'product_details'])
     ->name('product.details');
 
 // Daraz OAuth Callback
-Route::get('/daraz/callback', function (\Illuminate\Http\Request $request) {
-    if (!$request->has('code')) {
-        return response('Daraz callback endpoint is active.', 200);
-    }
-
-    return response('Daraz authorization code received. Token exchange setup pending.', 200);
-})->name('daraz.callback');
